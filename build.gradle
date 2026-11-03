@@ -17,6 +17,12 @@ bootJar {
 }
 
 configurations {
+	// New Relic agent: resolved by Gradle but kept off the compile/runtime classpath
+	newrelic {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+	}
 	compileOnly {
 		extendsFrom annotationProcessor
 	}
@@ -28,9 +34,12 @@ repositories {
 
 ext {
 	set('springCloudAzureVersion', "5.25.0")
+	set('newRelicVersion', "9.5.0")
 }
 
 dependencies {
+	newrelic "com.newrelic.agent.java:newrelic-agent:${newRelicVersion}"
+
 	implementation 'org.springframework.boot:spring-boot-starter-webflux'
 	implementation 'com.azure.spring:spring-cloud-azure-starter-storage'
 	implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
@@ -60,6 +69,13 @@ kotlin {
 	compilerOptions {
 		freeCompilerArgs.add('-Xjsr305=strict')
 	}
+}
+
+// Places the agent at build/newrelic/newrelic.jar so it can be attached with -javaagent
+tasks.register('copyNewRelic', Sync) {
+	from configurations.newrelic
+	into layout.buildDirectory.dir('newrelic')
+	rename { 'newrelic.jar' }
 }
 
 tasks.named('test') {
