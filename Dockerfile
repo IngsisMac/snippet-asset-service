@@ -8,4 +8,5 @@ EXPOSE 8080
 RUN mkdir /app
 COPY --from=build /app/build/libs/asset-service.jar /app/asset-service.jar
 COPY --from=build /app/build/newrelic/newrelic.jar /app/newrelic.jar
+COPY --from=build /app/build/newrelic/newrelic.yml /app/newrelic.yml
 ENTRYPOINT ["java", "-jar", "-Dspring.profiles.active=production","-javaagent:/app/newrelic.jar","/app/asset-service.jar"]

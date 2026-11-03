@@ -71,11 +71,16 @@ kotlin {
 	}
 }
 
-// Places the agent at build/newrelic/newrelic.jar so it can be attached with -javaagent
+// Places the agent (build/newrelic/newrelic.jar) and its config (newrelic.yml, which the
+// agent reads from the jar's directory) so it can be attached with -javaagent
 tasks.register('copyNewRelic', Sync) {
-	from configurations.newrelic
+	from(configurations.newrelic) {
+		rename { 'newrelic.jar' }
+	}
+	from('newrelic') {
+		include 'newrelic.yml'
+	}
 	into layout.buildDirectory.dir('newrelic')
-	rename { 'newrelic.jar' }
 }
 
 tasks.named('test') {
