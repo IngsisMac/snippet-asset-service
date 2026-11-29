@@ -1,0 +1,10 @@
+# El build corre adentro de la imagen: solo entran el código y el wrapper de Gradle.
+.git
+.github
+.gradle
+.kotlin
+.idea
+build
+load-test
+*.md
+docker-compose.yml
