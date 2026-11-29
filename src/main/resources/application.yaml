@@ -3,6 +3,8 @@ spring:
     name: asset-service
   cloud:
     azure:
+      compatibility-verifier:
+        enabled: false
       storage:
         queue:
           enabled: false
