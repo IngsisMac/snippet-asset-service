@@ -1,17 +1,15 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
-	id 'org.springframework.boot' version '3.2.5'
-	id 'io.spring.dependency-management' version '1.1.4'
-	id 'org.jetbrains.kotlin.jvm' version '1.9.23'
-	id 'org.jetbrains.kotlin.plugin.spring' version '1.9.23'
+	id 'org.springframework.boot' version '3.5.16'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.jetbrains.kotlin.jvm' version '2.3.21'
+	id 'org.jetbrains.kotlin.plugin.spring' version '2.3.21'
 }
 
 group = 'org.snippet'
 version = '0.0.1-SNAPSHOT'
 
 java {
-	sourceCompatibility = '17'
+	sourceCompatibility = '25'
 }
 
 bootJar {
@@ -19,6 +17,12 @@ bootJar {
 }
 
 configurations {
+	// New Relic agent: resolved by Gradle but kept off the compile/runtime classpath
+	newrelic {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+	}
 	compileOnly {
 		extendsFrom annotationProcessor
 	}
@@ -29,10 +33,13 @@ repositories {
 }
 
 ext {
-	set('springCloudAzureVersion', "5.11.0")
+	set('springCloudAzureVersion', "5.25.0")
+	set('newRelicVersion', "9.5.0")
 }
 
 dependencies {
+	newrelic "com.newrelic.agent.java:newrelic-agent:${newRelicVersion}"
+
 	implementation 'org.springframework.boot:spring-boot-starter-webflux'
 	implementation 'com.azure.spring:spring-cloud-azure-starter-storage'
 	implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
@@ -45,11 +52,11 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'io.projectreactor:reactor-test'
 
-    testImplementation "com.playtika.testcontainers:embedded-azurite:3.1.6"
-    testImplementation "org.springframework.cloud:spring-cloud-starter-bootstrap:4.1.2"
+    testImplementation "com.playtika.testcontainers:embedded-azurite:3.1.24"
+    testImplementation "org.springframework.cloud:spring-cloud-starter-bootstrap:4.3.3"
 
-    implementation "org.springdoc:springdoc-openapi-starter-webflux-api:2.5.0"
-    implementation "org.springdoc:springdoc-openapi-starter-webflux-ui:2.5.0"
+    implementation "org.springdoc:springdoc-openapi-starter-webflux-api:2.8.17"
+    implementation "org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.17"
 }
 
 dependencyManagement {
@@ -58,11 +65,22 @@ dependencyManagement {
 	}
 }
 
-tasks.withType(KotlinCompile) {
-	kotlinOptions {
-		freeCompilerArgs += '-Xjsr305=strict'
-		jvmTarget = '17'
+kotlin {
+	compilerOptions {
+		freeCompilerArgs.add('-Xjsr305=strict')
 	}
+}
+
+// Places the agent (build/newrelic/newrelic.jar) and its config (newrelic.yml, which the
+// agent reads from the jar's directory) so it can be attached with -javaagent
+tasks.register('copyNewRelic', Sync) {
+	from(configurations.newrelic) {
+		rename { 'newrelic.jar' }
+	}
+	from('newrelic') {
+		include 'newrelic.yml'
+	}
+	into layout.buildDirectory.dir('newrelic')
 }
 
 tasks.named('test') {

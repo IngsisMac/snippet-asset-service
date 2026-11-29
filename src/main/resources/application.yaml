@@ -16,6 +16,9 @@ spring:
           account-name: devstoreaccount1
           account-key: Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
           endpoint: ${AZURE_HOST}:10000/devstoreaccount1
+asset:
+  azure:
+    http-log-level: ${AZURE_HTTP_LOG_LEVEL:BODY_AND_HEADERS}
 management:
   server:
     port: 9090
